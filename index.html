@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chromatic Proof — Color contrast checker</title>
+  <meta name="description" content="Preview two colors on a poster, article or interface, check WCAG 2.2 contrast, find a passing shade and export your pairs as CSS.">
+  <link rel="icon" href="./icon.svg">
+  <link rel="stylesheet" href="./src/style.css">
+  <script type="module" src="./src/app.js"></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+    <symbol id="bookmark" viewBox="0 0 24 24"><path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16l-6-4.4Z"/></symbol>
+    <symbol id="link" viewBox="0 0 24 24"><path d="m10 14 4-4m-2-3 2-2a4 4 0 1 1 5.6 5.6l-2.4 2.5m-5.2 4-2 2a4 4 0 0 1-5.6-5.6l2.4-2.5"/></symbol>
+    <symbol id="swap" viewBox="0 0 24 24"><path d="M3 8h17l-4-4m5 12H4l4 4"/></symbol>
+    <symbol id="code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5m-3-13-4 16"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></symbol>
+    <symbol id="cross" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-1 .7-1.5 1-1.5 2.2m0 3.3v.1"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+  </svg>
+  <header class="mast wrap">
+    <h1><img src="./icon.svg" width="36" height="36" alt="">Chromatic Proof</h1>
+    <button id="open-library" class="quiet"><svg aria-hidden="true"><use href="#bookmark"/></svg>Saved <span id="count">0</span></button>
+    <button id="share" class="bordered" aria-label="Copy link"><svg aria-hidden="true"><use href="#link"/></svg><span>Copy link</span></button>
+  </header>
+  <main class="wrap">
+    <noscript>Enable JavaScript to check color pairs in this browser.</noscript>
+    <section class="inputs" aria-label="Pair editor">
+      <div class="fields">
+        <div>
+          <label for="ink">Foreground</label>
+          <div class="field">
+            <input type="color" id="ink-picker" aria-label="Pick foreground color" value="#eafe92">
+            <input id="ink" type="text" value="#EAFE92" aria-describedby="hint" spellcheck="false" autocapitalize="characters" autocomplete="off">
+          </div>
+        </div>
+        <button id="exchange" class="quiet" aria-label="Swap colors" title="Swap colors"><svg aria-hidden="true"><use href="#swap"/></svg></button>
+        <div>
+          <label for="paper">Background</label>
+          <div class="field">
+            <input type="color" id="paper-picker" aria-label="Pick background color" value="#443ad8">
+            <input id="paper" type="text" value="#443AD8" aria-describedby="hint" spellcheck="false" autocapitalize="characters" autocomplete="off">
+          </div>
+        </div>
+      </div>
+      <p role="alert" id="hint" hidden></p>
+    </section>
+    <section class="canvas" aria-label="Live preview">
+      <div class="toolbar">
+        <div role="group" aria-label="Preview style" class="modes">
+          <button data-view="poster" aria-pressed="true">Poster</button>
+          <button data-view="article" aria-pressed="false">Article</button>
+          <button data-view="interface" aria-pressed="false">Interface</button>
+        </div>
+        <button id="save" class="quiet" aria-pressed="false" aria-label="Save pair" title="Save pair">
+          <svg aria-hidden="true"><use href="#bookmark"/></svg><span>Save pair</span>
+        </button>
+      </div>
+      <div class="sample">
+        <div id="poster">
+          <div class="topline"><span>Independent Jazz Festival</span><span>June 12–14</span></div>
+          <svg viewBox="0 0 640 310" aria-hidden="true" id="wave" preserveAspectRatio="none"></svg>
+          <div class="headline">Offbeat<span>®</span></div>
+          <div class="baseline"><span>Riverside Hall</span><span>Montréal, QC</span></div>
+        </div>
+        <article id="article" hidden>
+          <div>Field notes on music</div>
+          <h2>After the last encore</h2>
+          <p>The audience has drifted out into the night. In the empty hall, someone is playing the piano again. A few chords, a pause, then the first bars of a song we heard earlier.</p>
+          <p>From the back row I can hear the hammers lift. The music feels closer now.</p>
+        </article>
+        <div id="interface" hidden>
+          <div class="ticket">
+            <div class="ticket-header">Your booking <svg aria-hidden="true"><use href="#check"/></svg></div>
+            <h2>Riverside Hall</h2>
+            <span>June 12 at 8 pm</span>
+            <div class="ticket-row"><strong>2 tickets</strong><span>Balcony · B14, B15</span></div>
+            <div class="ticket-action">View tickets</div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="results" aria-label="Contrast results">
+      <div class="ratio-line">
+        <div>
+          <h2>Contrast ratio</h2>
+          <output id="ratio" for="ink paper"></output>
+        </div>
+        <button class="quiet" id="explain" aria-label="About WCAG 2.2 contrast">WCAG 2.2 <svg aria-hidden="true"><use href="#help"/></svg></button>
+      </div>
+      <table>
+        <caption class="sr-only">WCAG 2.2 contrast checks</caption>
+        <thead><tr><th scope="col">Usage</th><th scope="col">AA</th><th scope="col">AAA</th></tr></thead>
+        <tbody id="scores"></tbody>
+      </table>
+      <div class="repair">
+        <div class="target">
+          <label for="target">Contrast target</label>
+          <select id="target">
+            <option value="3">3:1</option>
+            <option value="4.5" selected>4.5:1</option>
+            <option value="7">7:1</option>
+          </select>
+        </div>
+        <p id="guidance"></p>
+        <div id="fixes"></div>
+      </div>
+      <button class="solid" id="copy-css"><svg aria-hidden="true"><use href="#code"/></svg>Copy CSS</button>
+    </section>
+    <section class="palette" aria-label="Suggested color pairs">
+      <h2>Try a pair</h2>
+      <div id="picks"></div>
+      <button id="next" class="quiet" aria-label="More color pairs" title="More color pairs"><svg aria-hidden="true"><use href="#right"/></svg></button>
+    </section>
+  </main>
+  <footer class="wrap">
+    <span>Built by <a href="https://github.com/InsolenceDev">Insolence</a> with <a href="https://github.com/siege-media/contrast-ratio">Contrast Ratio</a></span>
+    <a href="https://github.com/InsolenceDev/chromatic-proof">Source on GitHub</a>
+  </footer>
+  <dialog id="library" aria-labelledby="library-title">
+    <form method="dialog"><h2 id="library-title">Saved pairs</h2><button class="quiet" aria-label="Close"><svg aria-hidden="true"><use href="#cross"/></svg></button></form>
+    <p id="storage-note"></p>
+    <div id="saved-list"></div>
+    <button id="download-css" class="solid"><svg aria-hidden="true"><use href="#download"/></svg>Download CSS</button>
+  </dialog>
+  <dialog id="about" aria-labelledby="about-title">
+    <form method="dialog"><h2 id="about-title">Contrast checks</h2><button class="quiet" aria-label="Close"><svg aria-hidden="true"><use href="#cross"/></svg></button></form>
+    <p>Chromatic Proof compares two solid sRGB colors. It checks the full ratio and rounds down for display. A passing pair alone doesn’t guarantee an accessible page.</p>
+    <p><strong>Normal text</strong> needs 4.5:1 for AA and 7:1 for AAA.</p>
+    <p><strong>Large text</strong> starts at 18 pt, or 14 pt when bold. It needs 3:1 for AA and 4.5:1 for AAA.</p>
+    <p><strong>UI and graphics</strong> need 3:1 against adjacent colors for essential visual information. There’s no separate AAA threshold.</p>
+    <p>Below your target, try a suggested foreground or background. Each suggestion changes lightness in Oklab and reduces chroma where needed to stay in sRGB.</p>
+    <a href="https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html">Read WCAG 2.2 on contrast</a>
+  </dialog>
+  <dialog id="manual" aria-labelledby="copy-title">
+    <form method="dialog"><h2 id="copy-title">Copy manually</h2><button class="quiet" aria-label="Close"><svg aria-hidden="true"><use href="#cross"/></svg></button></form>
+    <textarea aria-label="Text to copy" rows="7" readonly></textarea>
+  </dialog>
+  <div id="toast" role="status"></div>
+</body>
+</html>
