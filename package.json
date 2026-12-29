@@ -6,7 +6,12 @@
   "description": "A WCAG 2.2 color pair workbench with live specimens and perceptual contrast repair.",
   "scripts": {
     "test": "node --test",
+    "test:browser": "node scripts/browser.js",
     "build": "node scripts/build.js"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "playwright-core": "1.66.1"
+  }
 }

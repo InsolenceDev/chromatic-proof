@@ -2,7 +2,7 @@
 
 See how a color pair reads on a festival poster, an article, and a booking screen. Check its WCAG 2.2 contrast, try a nearby passing shade, and copy the result as CSS.
 
-**[Open Chromatic Proof](https://insolencedev.github.io/chromatic-proof/)** · [Try a pair just below AA](https://insolencedev.github.io/chromatic-proof/#777777-on-FFFFFF/article)
+**[Open Chromatic Proof](https://insolencedev.github.io/chromatic-proof/)** · [Try a pair just below AA](https://insolencedev.github.io/chromatic-proof/#777777-on-FFFFFF/article) · [Mobile preview](docs/mobile.png) · [Test runs](https://github.com/InsolenceDev/chromatic-proof/actions/workflows/pages.yml)
 
 [![A lime festival poster on violet with a 6.71 to 1 contrast ratio and separate WCAG results for text and graphics](docs/preview.png)](https://insolencedev.github.io/chromatic-proof/)
 
@@ -24,11 +24,22 @@ The checker accepts opaque three- or six-digit sRGB hex values. For gradients, t
 
 ## Run locally
 
-Use Node.js 22 or newer. The app and tests have no external package dependencies. The last command starts a local static server with Python 3.
+Use Node.js 22.12 or newer. The app has no runtime dependencies. The browser checks use Playwright and axe-core with an installed copy of Edge on Windows or Chrome on other platforms. Set `BROWSER_CHANNEL` to `chrome` or `msedge` to switch browsers.
 
 ```sh
+npm ci --ignore-scripts
 npm test
 npm run build
+npm run test:browser
+```
+
+The [browser suite](scripts/browser.js) serves `dist/` under the same path as GitHub Pages. It checks layouts from 320 to 1,360 pixels wide, runs automated accessibility checks, tries a repair and undo, reloads saved pairs, and verifies the downloaded CSS. GitHub Actions runs both suites before publishing.
+
+Run `npm run test:browser -- --preview` to refresh the [phone screenshot](docs/mobile.png) from the festival poster example.
+
+To try the build yourself, start a local server with Python 3.
+
+```sh
 python -m http.server 8000 --bind 127.0.0.1 --directory dist
 ```
 
